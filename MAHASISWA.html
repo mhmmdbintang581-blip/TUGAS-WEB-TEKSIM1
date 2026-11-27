@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Mahasiswa — Pengumpulan Tugas</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --success: #15803d;
+      --success-soft: #f0fdf4;
+      --danger: #dc2626;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 99px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .header h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06);
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    label span {
+      color: var(--danger);
+    }
+
+    input[type="text"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 75px;
+    }
+
+    /* Upload Area */
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 22px 16px;
+      text-align: center;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .dropzone-icon {
+      font-size: 1.7rem;
+      margin-bottom: 4px;
+    }
+
+    .dropzone-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .dropzone-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .file-preview {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      color: var(--primary);
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .file-preview.active {
+      display: flex;
+    }
+
+    .btn-remove-file {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.78rem;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 13px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 6px;
+    }
+
+    .btn-submit:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Tampilan Sukses (Tanda Terima) */
+    .receipt-box {
+      display: none;
+      text-align: center;
+    }
+
+    .receipt-box.active {
+      display: block;
+    }
+
+    .check-circle {
+      width: 56px;
+      height: 56px;
+      background: var(--success-soft);
+      color: var(--success);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      font-weight: bold;
+      margin: 0 auto 14px;
+      border: 2px solid #bbf7d0;
+    }
+
+    .receipt-details {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: left;
+      margin: 18px 0;
+      font-size: 0.88rem;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dashed #e2e8f0;
+      gap: 12px;
+    }
+
+    .receipt-row:last-child {
+      border-bottom: none;
+    }
+
+    .receipt-row span:first-child {
+      color: var(--muted);
+    }
+
+    .receipt-row span:last-child {
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px;
+      background: #fff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: #f8fafc;
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .footer-note a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    @media (max-width: 520px) {
+      .row-2 {
+        grid-template-columns: 1fr;
+      }
+      .card {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <span class="badge">Portal Akademik Mahasiswa</span>
+      <h1>Pengumpulan Tugas Kuliah</h1>
+      <p>Silakan lengkapi identitas dan unggah dokumen tugas Anda dengan benar.</p>
+    </div>
+
+    <div class="card">
+      <!-- FORMULIR MAHASISWA -->
+      <form id="formTugas" novalidate>
+        <div class="row-2">
+          <div class="form-group">
+            <label for="nama">Nama Lengkap <span>*</span></label>
+            <input type="text" id="nama" placeholder="Contoh: Rina Marlina" required />
+            <div class="error-msg" id="err-nama">Nama wajib diisi.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="nim">NIM <span>*</span></label>
+            <input type="text" id="nim" placeholder="Contoh: 2304110045" required />
+            <div class="error-msg" id="err-nim">NIM wajib diisi.</div>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label for="kelas">Kelas <span>*</span></label>
+            <select id="kelas" required>
+              <option value="">-- Pilih Kelas --</option>
+              <option value="TI-A (Pagi)">2EA09 (Pagi)</option>
+              <option value="TI-B (Pagi)">2EA10 (Pagi)</option>
+              <option value="TI-C (Malam)">2EA11 (Malam)</option>
+              <option value="SI-A (Pagi)">2EA12 (Pagi)</option>
+            </select>
+            <div class="error-msg" id="err-kelas">Pilih kelas Anda.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="matkul">Mata Kuliah <span>*</span></label>
+            <select id="matkul" required>
+              <option value="">-- Pilih Mata Kuliah --</option>
+              <option value="Pemrograman Web">TEKNOLOGI SIM 1</option>
+              <option value="Basis Data Lanjut">Basis Data Lanjut</option>
+              <option value="Struktur Data">Struktur Data</option>
+              <option value="Rekayasa Perangkat Lunak">Rekayasa Perangkat Lunak</option>
+            </select>
+            <div class="error-msg" id="err-matkul">Pilih mata kuliah.</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="judul">Judul / Pertemuan Tugas <span>*</span></label>
+          <input type="text" id="judul" placeholder="Contoh: Tugas 4 - Desain ERD Sistem Perpustakaan" required />
+          <div class="error-msg" id="err-judul">Judul tugas wajib diisi.</div>
+        </div>
+
+        <div class="form-group">
+          <label>Unggah File Tugas <span>*</span></label>
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.zip,.rar,.ppt,.pptx" />
+            <div class="dropzone-icon">📄</div>
+            <div class="dropzone-title">Klik untuk memilih file atau seret ke sini</div>
+            <div class="dropzone-sub">Format: PDF, DOCX, PPTX, atau ZIP (Maks. 15 MB)</div>
+          </div>
+          <div class="file-preview" id="filePreview">
+            <span id="fileNameDisplay">dokumen.pdf</span>
+            <button type="button" class="btn-remove-file" id="removeFileBtn">Hapus</button>
+          </div>
+          <div class="error-msg" id="err-file">File tugas wajib diunggah.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="linkTambahan">Tautan Google Drive / GitHub (Opsional)</label>
+          <input type="url" id="linkTambahan" placeholder="https://github.com/username/tugas" />
+        </div>
+
+        <div class="form-group">
+          <label for="catatan">Catatan untuk Dosen (Opsional)</label>
+          <textarea id="catatan" placeholder="Tuliskan keterangan tambahan jika diperlukan..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-submit">Kirim Tugas Sekarang</button>
+      </form>
+
+      <!-- BUKTI TANDA TERIMA (MUNCUL SETELAH KIRIM) -->
+      <div class="receipt-box" id="receiptBox">
+        <div class="check-circle">✓</div>
+        <h2 style="font-size: 1.25rem; margin-bottom: 4px;">Tugas Berhasil Dikirim!</h2>
+        <p style="color: var(--muted); font-size: 0.88rem;">Data tugas Anda telah masuk ke sistem Dosen.</p>
+
+        <div class="receipt-details" id="receiptDetails"></div>
+
+        <button type="button" class="btn-secondary" id="btnKirimLagi">Kumpulkan Tugas Lainnya</button>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      Halaman Khusus Mahasiswa &bull; <a &rarr;</a>
+    </div>
+  </div>
+
+  <script>
+    // Kunci penyimpanan bersama antara halaman mahasiswa.html dan dosen.html
+    const STORAGE_KEY = "portal_tugas_akademik_v1";
+
+    const form = document.getElementById("formTugas");
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    const filePreview = document.getElementById("filePreview");
+    const fileNameDisplay = document.getElementById("fileNameDisplay");
+    const removeFileBtn = document.getElementById("removeFileBtn");
+    const receiptBox = document.getElementById("receiptBox");
+    const receiptDetails = document.getElementById("receiptDetails");
+    const btnKirimLagi = document.getElementById("btnKirimLagi");
+
+    let selectedFile = null;
+
+    // Format ukuran file
+    function formatBytes(bytes) {
+      if (bytes === 0) return "0 Bytes";
+      const k = 1024;
+      const sizes = ["Bytes", "KB", "MB"];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
+    }
+
+    // Penanganan input file
+    function handleFileSelect(file) {
+      if (!file) return;
+      if (file.size > 15 * 1024 * 1024) {
+        alert("Ukuran file maksimal adalah 15 MB.");
+        fileInput.value = "";
+        return;
+      }
+      selectedFile = {
+        name: file.name,
+        size: formatBytes(file.size),
+        type: file.type || "Dokumen"
+      };
+      fileNameDisplay.textContent = `${selectedFile.name} (${selectedFile.size})`;
+      filePreview.classList.add("active");
+      document.getElementById("err-file").style.display = "none";
+    }
+
+    fileInput.addEventListener("change", (e) => {
+      handleFileSelect(e.target.files[0]);
+    });
+
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+
+    dropzone.addEventListener("dragleave", () => {
+      dropzone.classList.remove("dragover");
+    });
+
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+        handleFileSelect(e.dataTransfer.files[0]);
+      }
+    });
+
+    removeFileBtn.addEventListener("click", () => {
+      selectedFile = null;
+      fileInput.value = "";
+      filePreview.classList.remove("active");
+    });
+
+    // Validasi & Kirim Data
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const nama = document.getElementById("nama").value.trim();
+      const nim = document.getElementById("nim").value.trim();
+      const kelas = document.getElementById("kelas").value;
+      const matkul = document.getElementById("matkul").value;
+      const judul = document.getElementById("judul").value.trim();
+      const linkTambahan = document.getElementById("linkTambahan").value.trim();
+      const catatan = document.getElementById("catatan").value.trim();
+
+      let valid = true;
+
+      const checks = [
+        { cond: !nama, errId: "err-nama" },
+        { cond: !nim, errId: "err-nim" },
+        { cond: !kelas, errId: "err-kelas" },
+        { cond: !matkul, errId: "err-matkul" },
+        { cond: !judul, errId: "err-judul" },
+        { cond: !selectedFile, errId: "err-file" }
+      ];
+
+      checks.forEach(item => {
+        const el = document.getElementById(item.errId);
+        if (item.cond) {
+          el.style.display = "block";
+          valid = false;
+        } else {
+          el.style.display = "none";
+        }
+      });
+
+      if (!valid) return;
+
+      // Buat objek data pengumpulan
+      const now = new Date();
+      const waktuKirim = now.toLocaleDateString("id-ID", {
+        day: "2-digit", month: "short", year: "numeric"
+      }) + ", " + now.toLocaleTimeString("id-ID", {
+        hour: "2-digit", minute: "2-digit"
+      });
+
+      const kodeResi = "TGS-" + Math.floor(100000 + Math.random() * 900000);
+
+      const newSubmission = {
+        id: kodeResi,
+        nama,
+        nim,
+        kelas,
+        matkul,
+        judul,
+        fileName: selectedFile.name,
+        fileSize: selectedFile.size,
+        link: linkTambahan,
+        catatan,
+        waktu: waktuKirim,
+        status: "Belum Dinilai",
+        nilai: "-"
+      };
+
+      // Simpan ke localStorage agar terbaca oleh halaman Dosen
+      const existingData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      existingData.unshift(newSubmission);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(existingData));
+
+      // Tampilkan Bukti Tanda Terima (tanpa menampilkan tugas mahasiswa lain)
+      receiptDetails.innerHTML = `
+        <div class="receipt-row"><span>Kode Bukti</span><span>${newSubmission.id}</span></div>
+        <div class="receipt-row"><span>Nama / NIM</span><span>${newSubmission.nama} (${newSubmission.nim})</span></div>
+        <div class="receipt-row"><span>Kelas</span><span>${newSubmission.kelas}</span></div>
+        <div class="receipt-row"><span>Mata Kuliah</span><span>${newSubmission.matkul}</span></div>
+        <div class="receipt-row"><span>Judul Tugas</span><span>${newSubmission.judul}</span></div>
+        <div class="receipt-row"><span>File Terunggah</span><span>${newSubmission.fileName}</span></div>
+        <div class="receipt-row"><span>Waktu Kirim</span><span>${newSubmission.waktu} WIB</span></div>
+      `;
+
+      form.style.display = "none";
+      receiptBox.classList.add("active");
+    });
+
+    // Reset form untuk mengirim tugas baru
+    btnKirimLagi.addEventListener("click", () => {
+      form.reset();
+      selectedFile = null;
+      filePreview.classList.remove("active");
+      receiptBox.classList.remove("active");
+      form.style.display = "block";
+    });
+  </script>
+</body>
+</html>
